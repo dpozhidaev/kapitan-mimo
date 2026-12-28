@@ -18,8 +18,9 @@ body{
   color:var(--cream);font-family:"PT Sans Narrow","Arial Narrow","Roboto Condensed",Arial,sans-serif;
   user-select:none;-webkit-user-select:none;touch-action:none;
 }
+.bg{position:fixed;inset:0;width:100%;height:100%;opacity:.42;pointer-events:none}   /* закат за корпусом перископа */
 .cab{
-  --lens:min(calc(100dvh - 12px),calc(100vw - 1.2*var(--side) - 16px));   /* панели стоят в углах, которые круг не занимает */
+  position:relative;--lens:min(calc(100dvh - 12px),calc(100vw - 1.2*var(--side) - 16px));   /* панели стоят в углах, которые круг не занимает */
   height:100dvh;display:grid;gap:12px;margin:auto;max-width:calc(var(--lens) + 2*var(--side) + 40px);
   padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
   grid-template:"time score" 1fr "turn fire" 1fr / 1fr 1fr;
@@ -69,6 +70,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 #fire.ready{background:var(--red);color:#fff}
 #fire:active{transform:translateY(2px)}
 .idle .turn,.idle #fire,.idle #pause{visibility:hidden}   /* кнопки боя видны только в бою */
+.tubes{display:none}
 .art{display:none;grid-area:3/1/4/-1;width:100%;height:calc(100% - 44px);max-width:460px;justify-self:center}   /* торпедный отсек на телефоне, пока нет боя */
 .tools{display:flex;gap:4px;white-space:nowrap}
 .tools button{background:none;color:var(--cream);font-size:17px;min-height:36px;padding:4px 5px;text-decoration:underline;text-underline-offset:3px}
@@ -79,12 +81,35 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
   .turn{align-self:center}#fire{width:clamp(88px,15dvh,140px)}.plate{padding:8px 12px}.plate p{margin-top:6px}.seg{height:34px}
 }
 @media (orientation:landscape) and (max-height:480px){
-  .plate{padding:6px 10px}.plate h2{margin-bottom:3px;font-size:15px}.plate p{margin-top:4px;font-size:14px}
-  .tools button{font-size:15px}.turn button{height:44px}.turn svg{width:36px}#fire{width:80px}
+  .cab{--side:clamp(118px,calc((100vw - 100dvh)/2 - 16px - env(safe-area-inset-left)),200px);max-width:none;gap:6px;grid-template:"time score" auto "turn fire" 1fr / 1fr 1fr}
+  .plate{padding:6px 10px}.plate{position:relative}.plate h2{position:absolute;right:10px;top:8px;margin:0;font-size:15px}.plate p{margin-top:4px;font-size:15px}.seg{height:30px}
+  .turn,.fire{align-self:center}.turn{border-radius:44px}.turn button{height:74px}.turn svg{width:44px}
+  .fire{gap:8px}#fire{width:clamp(100px,34dvh,130px);font-size:24px}.tools button{font-size:16px}
+  .idle .tubes{display:block;grid-area:turn;align-self:center;height:calc(100dvh - 130px);width:var(--side)}
+  .idle .two{grid-area:fire;justify-self:end;margin-bottom:26px}.idle .fire{align-self:end}.idle #fire{display:none}
 }
+@media (orientation:landscape) and (max-height:480px) and (max-width:640px){.plate h2{display:none}}
 </style>
 </head>
 <body>
+<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="bs" x2="0" y2="1"><stop stop-color="#1b3542"/><stop offset=".5" stop-color="#5f7f80"/><stop offset=".8" stop-color="#e09a58"/><stop offset="1" stop-color="#ffd08a"/></linearGradient>
+    <linearGradient id="bw" x2="0" y2="1"><stop stop-color="#b98a58"/><stop offset=".18" stop-color="#3f6a6a"/><stop offset="1" stop-color="#06202a"/></linearGradient>
+  </defs>
+  <path fill="url(#bs)" d="M0 0h1600v560H0z"/>
+  <path fill="#ffe0a3" opacity=".55" d="M60 300h260v9H60zM130 286h120v9H130zM330 372h230v8H330zM1180 250h300v9h-300zM1270 236h140v9h-140zM620 120h340v9H620zM700 106h150v9H700z"/>
+  <circle cx="205" cy="520" r="92" fill="#fff0c4"/>
+  <path fill="url(#bw)" d="M0 560h1600v340H0z"/>
+  <path fill="#ffe0a3" opacity=".7" d="M95 572h220v6H95zM125 592h165v6H125zM110 616h190v6H110zM150 644h110v6H150zM130 676h140v6H130zM165 712h80v6h-80zM150 756h105v6H150z"/>
+  <path fill="#0c1a20" transform="translate(-205 14)" d="M330 548h150l26-11-12 25H338zM372 548v-16h72v16zM402 532v-22h24v22zM412 510v-26h4v26z"/>
+  <path fill="#0c1a20" d="M720 520h640l210-44-62 122H748zM860 520v-52h330v52zM930 468v-62h150v62zM965 406v-54h78v54zM998 352V210h9v142zM960 262h86v7h-86zM976 306h54v6h-54zM1092 468l10-96h46l8 96z"/>
+  <path fill="#0c1a20" d="M1186 522v-42h84v14h120v9h-120v19zM748 522v-25h-96v-8h96v-3h66v36z"/><path fill="#0c1a20" d="M1300 514v-36h70v12h112v8h-112v16z"/>
+  <path stroke="#0c1a20" stroke-width="3" fill="none" d="M1002 214L1560 480M1002 214L740 520"/>
+  <path fill="#dcebe4" opacity=".6" d="M700 598h850l30 9H690zM1500 598l90-14-20 23h-80z"/>
+  <path stroke="#0c1a20" stroke-width="5" fill="none" stroke-linecap="round" d="M330 210q18-16 34 0 16-16 34 0M420 262q13-12 25 0 12-12 25 0M1420 340q14-13 27 0 13-13 27 0"/>
+  <path fill="#cfe2d8" opacity=".3" d="M380 640h130v5H380zM520 700h190v6H520zM820 660h150v5H820zM1010 730h230v6h-230zM1300 670h170v5h-170zM330 800h240v7H330zM700 810h260v7H700zM1180 830h300v7h-300zM40 830h170v7H40z"/>
+</svg>
 <main class="cab">
   <section class="plate time" id="timeBox"><h2>Время</h2><div id="time"></div><p>Серия <b id="combo">нет</b></p></section>
   <div class="lens">
@@ -98,11 +123,13 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
       <path d="M22 10Q34 2 52 2H226Q256 2 262 14 256 26 226 26H52Q34 26 22 18z" fill="#728780"/><path d="M40 4Q46 2 52 2H226Q244 2 253 7H34z" fill="#93a69f"/>
       <path d="M222 2H226Q256 2 262 14 256 26 226 26H222z" fill="#ffb347"/><path d="M206 2h8v24h-8z" fill="#d8372a"/>
     </g></defs>
-    <rect width="360" height="132" rx="8" fill="#101816"/>
+    <g id="rack"><rect width="360" height="132" rx="8" fill="#101816"/>
     <path d="M52 8v116M308 8v116" stroke="#3d4d48" stroke-width="8"/>
-    <use href="#tp" x="34" y="12"/><use href="#tp" x="62" y="52"/><use href="#tp" x="34" y="92"/>
+    <use href="#tp" x="34" y="12"/><use href="#tp" x="62" y="52"/><use href="#tp" x="34" y="92"/></g>
     <g fill="#101816" font-size="17" font-weight="700" text-anchor="middle"><text x="160" y="33">МИМО</text><text x="188" y="73">ПОЧТИ</text><text x="160" y="113">ТОЧНО!</text></g>
   </svg>
+  <svg class="tubes" viewBox="0 0 132 360" aria-hidden="true"><g transform="matrix(0 -1 1 0 0 360)"><use href="#rack"/><g fill="#101816" font-size="18" font-weight="700" text-anchor="middle"><text x="160" y="33">МИМО</text><text x="188" y="73">ПОЧТИ</text><text x="160" y="113">ТОЧНО!</text></g></g></svg>
+  <svg class="tubes two" viewBox="0 0 132 360" aria-hidden="true"><g transform="matrix(0 -1 1 0 0 360)"><use href="#rack"/><g fill="#101816" font-size="18" font-weight="700" text-anchor="middle"><text x="160" y="33">ПЛЮХ</text><text x="188" y="73">БУЛЬ</text><text x="160" y="113">БАБАХ!</text></g></g></svg>
   <div class="turn">
     <button id="left" tabindex="-1" aria-label="Перископ влево"><svg viewBox="0 0 32 24"><path d="M13 4L5 12l8 8M25 4l-8 8 8 8"/></svg></button>
     <button id="right" tabindex="-1" aria-label="Перископ вправо"><svg viewBox="0 0 32 24"><path d="M7 4l8 8-8 8M19 4l8 8-8 8"/></svg></button>
