@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Капитан Мимо</title>
 <meta name="description" content="Перископ, торпеды и корабли, которые всегда уплывают раньше. Минута на то, чтобы попасть.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2314323b'/><path d='M16 3v26M3 16h26' stroke='%23ffb347' stroke-width='3'/></svg>">
@@ -11,7 +11,7 @@
   --enamel:#5c7069; --enamel-hi:#728780; --enamel-lo:#3d4d48; --ink:#101816;
   --cream:#efe6cd; --amber:#ffb347; --red:#d8372a; --side:clamp(130px,21vw,250px);
 }
-*{box-sizing:border-box;margin:0}
+*{box-sizing:border-box;margin:0;touch-action:none}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{
   background:linear-gradient(var(--enamel-hi),var(--enamel) 35%,var(--enamel-lo));
@@ -510,6 +510,13 @@ $('fire').addEventListener('pointerdown', e => { e.preventDefault(); fire(); });
 $('pause').addEventListener('click', e => { setPause(!paused); e.target.blur(); });
 $('mute').addEventListener('click', e => { toggleMute(); e.target.blur(); });
 addEventListener('contextmenu', e => e.preventDefault());
+// iPhone: не приближать страницу двойным тапом и щипком (ссылкам и кнопкам с click второй тап нужен)
+let lastTap = 0;
+document.addEventListener('touchend', e => {
+  if (e.timeStamp - lastTap < 400 && !e.target.closest('.go,.tools')) e.preventDefault();
+  lastTap = e.timeStamp;
+}, {passive:false});
+for (const ev of ['gesturestart','dblclick']) document.addEventListener(ev, e => e.preventDefault());
 addEventListener('blur', () => setPause(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
 new ResizeObserver(resize).observe(cv);
