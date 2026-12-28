@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Капитан Мимо</title>
+<meta name="description" content="Перископ, торпеды и корабли, которые всегда уплывают раньше. Минута на то, чтобы попасть.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2314323b'/><path d='M16 3v26M3 16h26' stroke='%23ffb347' stroke-width='3'/></svg>">
+<style>
+:root{
+  --enamel:#5c7069; --enamel-hi:#728780; --enamel-lo:#3d4d48; --ink:#101816;
+  --cream:#efe6cd; --amber:#ffb347; --red:#d8372a; --side:clamp(130px,21vw,250px);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  background:linear-gradient(var(--enamel-hi),var(--enamel) 35%,var(--enamel-lo));
+  color:var(--cream);font-family:"PT Sans Narrow","Arial Narrow","Roboto Condensed",Arial,sans-serif;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+.cab{
+  height:100dvh;display:grid;justify-content:center;align-content:center;gap:12px;
+  padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));
+  grid-template:"time lens score" 1fr "turn lens fire" 1fr / var(--side) auto var(--side);
+  --lens:min(calc(100dvh - 24px),calc(100vw - 2*var(--side) - 48px));
+}
+.time{grid-area:time;align-self:start}.score{grid-area:score;align-self:start}
+.turn{grid-area:turn;align-self:end}.fire{grid-area:fire;align-self:end}
+.plate{background:var(--ink);border-radius:8px;padding:12px 14px;box-shadow:inset 0 2px 6px #000,0 1px 0 var(--enamel-hi)}
+.plate h2{font-size:15px;font-weight:700;margin-bottom:8px}
+.plate p{font-size:16px;margin-top:10px;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.plate b{color:var(--amber)}
+.seg{display:block;height:clamp(32px,7dvh,58px);max-width:100%}
+.seg path{fill:none;stroke:#2c241a;stroke-width:1.9;stroke-linecap:round}
+.seg path.on{stroke:var(--amber)}
+.low .seg path.on{stroke:#ff5a45}
+.lens{
+  grid-area:lens;width:var(--lens);height:var(--lens);position:relative;align-self:center;
+  border-radius:50%;overflow:hidden;container-type:inline-size;background:#0b1d22;
+  border:clamp(8px,1.6vmin,16px) solid #161f1d;
+  outline:3px solid var(--enamel-hi);
+}
+canvas{width:100%;height:100%;display:block}
+.over{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:3cqw;padding:9cqw;background:#071a20d9;
+}
+.over[hidden]{display:none}
+.over h1{font-size:12cqw;line-height:.92;color:var(--cream);text-transform:uppercase}
+.over .big{font-size:15cqw;line-height:1;color:var(--amber);font-weight:700;font-variant-numeric:tabular-nums}
+.over p{font-size:max(13px,3.7cqw);line-height:1.35;max-width:68cqw;text-wrap:balance}
+.over kbd{font:inherit;font-weight:700;color:var(--amber)}
+button{font:inherit;font-weight:700;color:var(--cream);border:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.go{background:var(--red);font-size:max(16px,5cqw);padding:.5em 1.3em;border-radius:8px}
+.go:hover{background:#ea4a3b}
+.turn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.turn button{height:clamp(64px,14dvh,110px);background:var(--ink);border-radius:8px;font-size:34px}
+.turn button.on{background:#26352f;color:var(--amber)}
+.fire{display:flex;flex-direction:column;align-items:center;gap:10px}
+#fire{
+  width:clamp(88px,20dvh,150px);aspect-ratio:1;border-radius:50%;background:#6b2620;color:#d9b3a6;
+  font-size:clamp(18px,3.4dvh,26px);border:6px solid var(--ink)
+}
+#fire.ready{background:var(--red);color:#fff}
+#fire:active{transform:translateY(2px)}
+.idle .turn,.idle #fire,.idle #pause{visibility:hidden}   /* кнопки боя видны только в бою */
+.tools{display:flex;gap:4px;white-space:nowrap}
+.tools button{background:none;color:var(--cream);font-size:15px;min-height:36px;padding:4px 5px;text-decoration:underline;text-underline-offset:3px}
+@media (orientation:portrait){
+  .cab{
+    grid-template:"time score" auto "lens lens" auto "turn fire" auto / 1fr 1fr;
+    justify-content:stretch;justify-items:stretch;--lens:min(calc(100vw - 24px),56dvh);
+  }
+  .lens{justify-self:center}.time,.score{align-self:stretch}
+  .turn{align-self:center}.plate{padding:8px 12px}.plate p{margin-top:6px}.seg{height:34px}
+}
+@media (orientation:landscape) and (max-height:480px){
+  .plate{padding:8px 10px}.plate h2{margin-bottom:4px}.plate p{margin-top:5px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<main class="cab">
+  <section class="plate time" id="timeBox"><h2>Время</h2><div id="time"></div><p>Серия <b id="combo">нет</b></p></section>
+  <div class="lens">
+    <canvas id="cv" aria-label="Вид в перископ"></canvas>
+    <div class="over" id="over"></div>
+  </div>
+  <section class="plate score"><h2>Очки</h2><div id="score"></div><p>Рекорд <b id="best">0</b></p></section>
+  <div class="turn">
+    <button id="left" tabindex="-1" aria-label="Перископ влево">◀</button>
+    <button id="right" tabindex="-1" aria-label="Перископ вправо">▶</button>
+  </div>
+  <div class="fire">
+    <button id="fire" tabindex="-1">ПУСК</button>
+    <div class="tools"><button id="pause" tabindex="-1">Пауза</button><button id="mute" tabindex="-1">Звук: вкл</button></div>
+  </div>
+</main>
+
+<script>
+'use strict';
+/* ==================== НАСТРОЙКИ ==================== */
+const ROUND_SECONDS = 60;    // длительность раунда
+const TORPEDO_SPEED = 0.26;  // дальность в секунду (горизонт = 1), меньше = медленнее
+const RELOAD_SECONDS = 1.1;  // перезарядка
+const TURN_SPEED = 330;      // скорость поворота перископа
+const LANES = [0.55, 0.65, 0.76, 0.88, 1.0]; // дальности, на каждой один корабль
+
+// len: длина, v: скорость, pts: очки, w: как часто встречается
+const TYPES = {
+  carrier:  {name:'Авианосец', len:190, v:80,  pts:50,  w:2},
+  cruiser:  {name:'Крейсер',   len:160, v:84,  pts:70,  w:3},
+  sweeper:  {name:'Тральщик',  len:100, v:80,  pts:80,  w:3},
+  destroyer:{name:'Эсминец',   len:125, v:115, pts:100, w:3},
+  boat:     {name:'Катер',     len:66,  v:150, pts:200, w:2},
+  duck:     {name:'Уточка',    len:52,  v:105, pts:500, w:0.45},
+};
+const RANKS = [
+  [0,    'Капитан Мимо',      'Море спасено. От вас.'],
+  [1,    'Гроза чаек',        'Чайки действительно нервничают.'],
+  [500,  'Юнга-торпедист',    'Попадания есть. Свидетели тоже.'],
+  [1200, 'Старпом Почти',     'Почти хорошо. Почти.'],
+  [2200, 'Капитан Попал',     'Команда уже просит автограф.'],
+  [3500, 'Гроза морей',       'Вражеский флот меняет маршрут.'],
+  [5000, 'Адмирал Бабах',     'Корабли тонут, едва заслышав фамилию.'],
+];
+const LATE  = ['Ушёл, гад!', 'Торпеда опоздала', 'Он там был. Недавно', 'Целься вперёд!'];
+const EARLY = ['Поторопился!', 'Слишком вперёд', 'Он ещё не доплыл'];
+const WIDE  = ['Мимо!', 'Рыбы в шоке', 'Дельфины осуждают', 'Попал в море'];
+
+/* ==================== СОСТОЯНИЕ ==================== */
+const $ = id => document.getElementById(id);
+const cv = $('cv'), g = cv.getContext('2d');
+const S = 600, C = S/2, HOR = 268, EDGE = 880, MAXH = 560;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.random()*a.length|0];
+const seaY = d => HOR + 4 + 35*(1/d - 1);   // дальность -> высота на экране
+const scaleAt = d => 0.55/d;
+
+let state = 'title', paused = false, clock = 0, timeLeft = ROUND_SECONDS, lockUntil = 0;
+let heading = 0, vel = 0, reload = 0, score = 0, streak = 0, shots = 0, hits = 0, shake = 0, endWait = 0;
+let ships = [], torps = [], parts = [], notes = [], laneWait = LANES.map(() => 0);
+let best = 0;
+try { best = +localStorage.getItem('kapitan-mimo-best') || 0; } catch (e) {}
+const keys = {left:false, right:false};
+
+const waves = Array.from({length:230}, () => ({x:rnd(-900,900), d:1/rnd(1,8.6), p:rnd(0,6.3), l:rnd(8,24)}));
+const clouds = Array.from({length:13}, (_,i) => ({x:-850+i*140+rnd(-40,40), y:rnd(70,215), w:rnd(60,150)}));
+
+/* ==================== ЗВУК ==================== */
+let ac = null, master = null, hum = null, soundOn = true;
+function audio() {
+  if (!ac) {
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return;
+    wire(new A());
+    const f = ac.createBiquadFilter(), o = ac.createOscillator(); hum = ac.createGain();
+    f.type = 'lowpass'; f.frequency.value = 260; hum.gain.value = 0;
+    o.type = 'triangle'; o.frequency.value = 38; o.connect(f).connect(hum).connect(master); o.start();
+  }
+  if (ac.state === 'suspended') ac.resume();
+}
+function wire(ctx) {
+  ac = ctx; master = ac.createGain(); master.gain.value = soundOn ? 1.1 : 0;
+  const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.ratio.value = 14; lim.attack.value = .002;
+  master.connect(lim).connect(ac.destination);
+}
+function env(vol, len, t) {
+  const v = ac.createGain(); v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(vol, t + .006);
+  v.gain.exponentialRampToValueAtTime(.001, t + len); v.connect(master); return v;
+}
+// Тон: частота от f0 к f1 за len секунд, старт через at секунд
+function tone(f0, f1, len, vol, type = 'sine', at = 0) {
+  if (!ac) return;
+  const t = ac.currentTime + at, o = ac.createOscillator();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+  o.connect(env(vol, len, t)); o.start(t); o.stop(t + len);
+}
+// Шум через фильтр; hold > 1 огрубляет его, как в старых приставках
+function noise(f0, f1, len, vol, at = 0, filter = 'lowpass', hold = 1) {
+  if (!ac) return;
+  const t = ac.currentTime + at, b = ac.createBuffer(1, ac.sampleRate*len, ac.sampleRate), a = b.getChannelData(0);
+  for (let i = 0, x = 0; i < a.length; i++) { if (i % hold === 0) x = Math.random()*2 - 1; a[i] = x; }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter();
+  s.buffer = b; f.type = filter; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
+  s.connect(f).connect(env(vol, len, t)); s.start(t);
+}
+function bubbles(n, vol) { for (let i = 0; i < n; i++) { const f = rnd(280,700); tone(f, f*1.9, .09, vol*(1 - i/n*.7), 'sine', .08 + i*.065 + rnd(0,.03)); } }
+
+
+const SOUNDS = {
+  start:() => [.5,.2,.08].forEach((v,i) => tone(1250, 1235, 1.4, v, 'sine', i*.55)),   // гидролокатор с эхом
+  fire: () => { tone(75, 32, .45, 1); noise(3200, 500, .55, .5, .03, 'bandpass'); bubbles(12, .16); },
+  boom: () => { const k = .4; noise(5000, 300, .12, .8*k); tone(70, 22, 2.2, 1.2*k); noise(700, 40, 2.6, 1.3*k, .04); noise(260, 60, 1.8, .7*k, .55); },   // k: громкость взрыва
+  miss: () => { noise(420, 90, .9, .6); tone(90, 45, .6, .35); },
+  tick: () => tone(1500, 1490, .3, .22),
+  duck: () => { noise(900, 700, .18, .9, .1, 'bandpass'); tone(480, 330, .2, .3, 'sawtooth', .1); },
+  end:  () => [0,.55,1.1].forEach(t => tone(330, 520, .42, .3, 'sawtooth', t)),
+};
+const play = what => SOUNDS[what]();
+function applySound() {
+  if (master) master.gain.value = soundOn ? 1.1 : 0;
+  $('mute').textContent = 'Звук: ' + (soundOn ? 'вкл' : 'выкл');
+}
+const toggleMute = () => { audio(); soundOn = !soundOn; applySound(); };
+
+/* ==================== ИНТЕРФЕЙС ==================== */
+const SEGS = ['M2.4 1H7.6','M9 2.4V7.6','M9 10.4V15.6','M2.4 17H7.6','M1 10.4V15.6','M1 2.4V7.6','M2.4 9H7.6'];
+const DIG = ['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+const shown = {};
+function seg(id, n, len) {
+  const s = String(n).padStart(len, ' ');
+  if (shown[id] === s) return; shown[id] = s;
+  $(id).innerHTML = `<svg class="seg" role="img" aria-label="${n}" viewBox="-1 -1 ${s.length*13-1} 20" preserveAspectRatio="xMinYMid meet">` +
+    [...s].map((ch,i) => `<g transform="translate(${i*13} 0)">` +
+      SEGS.map((p,k) => `<path d="${p}" class="${ch !== ' ' && DIG[ch].includes('abcdefg'[k]) ? 'on' : ''}"/>`).join('') + '</g>').join('') + '</svg>';
+}
+function text(id, s) { if (shown[id] !== s) { shown[id] = s; $(id).textContent = s; } }
+const mult = () => streak >= 6 ? 3 : streak >= 3 ? 2 : 1;
+function hud() {
+  seg('time', Math.ceil(timeLeft), Math.max(2, String(ROUND_SECONDS).length));
+  seg('score', score, 5);
+  text('best', String(best));
+  text('combo', streak ? `${streak}, очки ×${mult()}` : 'нет');
+  $('timeBox').classList.toggle('low', timeLeft <= 10);
+  $('fire').classList.toggle('ready', reload <= 0);
+  document.body.classList.toggle('idle', paused || state === 'title' || state === 'over');
+}
+function overlay(html) {
+  const o = $('over'); o.hidden = !html; o.innerHTML = html || '';
+  const b = o.querySelector('button'); if (b) b.addEventListener('click', main);
+}
+function titleScreen() {
+  overlay(`<h1>Капитан<br>Мимо</h1>
+    <p>Торпеда плывёт медленно, корабли ждать не будут. Целься туда, где корабль окажется.</p>
+    <p><kbd>← →</kbd> поворот перископа<br><kbd>Пробел</kbd> пуск торпеды<br><kbd>M</kbd> выключить звук</p>
+    ${best ? `<p>Ваш рекорд: <kbd>${best}</kbd></p>` : ''}
+    <button class="go">В море!</button>`);
+}
+function resultScreen() {
+  const r = RANKS.filter(r => score >= r[0]).pop(), rec = score > best;
+  if (rec) { best = score; try { localStorage.setItem('kapitan-mimo-best', best); } catch (e) {} }
+  const acc = shots ? Math.round(hits/shots*100) : 0;
+  overlay(`<p>${rec ? 'Новый рекорд!' : 'Ваше звание'}</p><h1 style="font-size:9.5cqw">${r[1]}</h1>
+    <div class="big">${score}</div><p>${r[2]}</p>
+    <p>Потоплено:&nbsp;${hits}. Торпед:&nbsp;${shots}. Точность:&nbsp;${acc}%</p>
+    <button class="go">Ещё раз</button>`);
+}
+function setPause(p) {
+  if (state !== 'play' && state !== 'ending') return;
+  paused = p; keys.left = keys.right = false;
+  text('pause', p ? 'Дальше' : 'Пауза');
+  overlay(p ? '<h1>Пауза</h1><p>Корабли вежливо ждут.</p><button class="go">Продолжить</button>' : '');
+}
+
+/* ==================== ЛОГИКА ==================== */
+function spawn(i, anywhere) {
+  const e = Object.entries(TYPES); let r = Math.random()*e.reduce((s,t) => s + t[1].w, 0), k;
+  for (const [n,t] of e) { k = n; if ((r -= t.w) < 0) break; }
+  const t = TYPES[k], d = LANES[i], s = scaleAt(d), dir = Math.random() < .5 ? 1 : -1;
+  ships.push({k, t, d, s, dir, lane:i, half:t.len*s/2, v:t.v*s*rnd(1,1.25)*dir,
+    x: anywhere ? rnd(-EDGE,EDGE) : -dir*(EDGE + t.len*s), sink:0});
+}
+// Море не пустует: если в окуляре меньше двух кораблей, самый далёкий из невидимых подходит к его краю
+let quiet = 0;
+function keepBusy(dt) {
+  const seen = s => Math.abs(s.x - heading) < 290 + s.half;
+  const soon = s => seen(s) || Math.abs(s.x + s.v*1.5 - heading) < 290;
+  quiet = ships.filter(s => !s.sink && soon(s)).length < 2 ? quiet + dt : 0;
+  if (quiet < .25) return;
+  quiet = 0;
+  const s = ships.filter(s => !soon(s)).sort((a,b) => Math.abs(b.x - heading) - Math.abs(a.x - heading))[0];
+  if (!s) return;
+  // у края карты корабль выходит только оттуда, где ему есть куда плыть
+  s.dir = heading > 300 ? -1 : heading < -300 ? 1 : Math.random() < .5 ? 1 : -1;
+  s.v = Math.abs(s.v)*s.dir; s.x = heading - s.dir*(292 + s.half);
+}
+function start() {
+  ships = []; torps = []; parts = []; notes = [];
+  heading = vel = reload = score = streak = shots = hits = shake = 0; timeLeft = ROUND_SECONDS;
+  LANES.forEach((_,i) => spawn(i, true));
+  state = 'play'; paused = false; overlay(''); play('start');
+}
+// Главная кнопка: старт, рестарт, снятие паузы
+function main() {
+  audio();
+  if (paused) return setPause(false);
+  if ((state === 'title' || state === 'over') && performance.now() > lockUntil) start();
+}
+function fire() {
+  if (state !== 'play' || paused || reload > 0) return;
+  torps.push({x:heading, d:0.11}); reload = RELOAD_SECONDS; shots++; play('fire');
+}
+function note(x, y, s, big) { notes.push({x, y, s, big, t:0}); }
+function burst(x, y, s) {
+  for (let i = 0; i < 46; i++) parts.push({x, y, vx:rnd(-75,75)*s, vy:rnd(-210,-30)*s, r:rnd(2,8)*s, t:0, l:rnd(.5,1.4),
+    c:pick(['#ffdf8a','#ff9a3c','#e8502c','#3a3330','#dfe9e4'])});
+}
+function hit(sh, x) {
+  hits++; streak++;
+  const p = Math.round(sh.t.pts*(sh.d > .8 ? 1.5 : 1))*mult();
+  score += p; sh.sink = 0.001; sh.v *= .25; shake = calm ? 0 : 9;
+  burst(x, seaY(sh.d)-6*sh.s, sh.s*1.25); play('boom'); if (sh.k === 'duck') play('duck');
+  note(x, seaY(sh.d)-60*sh.s, '+'+p, true);
+}
+function miss(t) {
+  streak = 0; play('miss');
+  const near = ships.filter(s => !s.sink).map(s => ({s, off:(t.x - (t.at?.[s.lane] ?? s.x))*s.dir}))
+    .filter(o => Math.abs(o.off) < o.s.half + 110).sort((a,b) => Math.abs(a.off) - Math.abs(b.off))[0];
+  note(t.x, HOR-34, pick(!near ? WIDE : near.off < 0 ? LATE : EARLY));
+}
+function step(dt) {
+  clock += dt;
+  const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), ctl = state === 'play' || state === 'ending';
+  vel += ((ctl ? dir*TURN_SPEED : 0) - vel)*Math.min(1, dt*9);
+  heading += vel*dt;
+  if (Math.abs(heading) > MAXH) { heading = Math.sign(heading)*MAXH; vel = 0; }
+  if (state === 'title') heading = Math.sin(clock*.15)*220;
+  if (hum) hum.gain.value = ctl ? Math.abs(vel)/TURN_SPEED*.3 : 0;
+  reload = Math.max(0, reload - dt); shake = Math.max(0, shake - dt*18);
+
+  if (state === 'play') {
+    const was = Math.ceil(timeLeft); timeLeft = Math.max(0, timeLeft - dt);
+    if (Math.ceil(timeLeft) < was && timeLeft <= 10 && timeLeft > 0) play('tick');
+    if (!timeLeft) { state = 'ending'; endWait = 1.3; play('end'); }   // торпеды в пути ещё могут попасть
+  } else if (state === 'ending' && !torps.length && (endWait -= dt) <= 0) {
+    state = 'over'; lockUntil = performance.now() + 700; resultScreen();
+  }
+
+  for (const s of ships) { s.x += s.v*dt; if (s.sink) s.sink += dt/2.2; }
+  ships = ships.filter(s => {
+    if (s.sink < 1 && s.x*s.dir < EDGE + s.half*2) return true;
+    laneWait[s.lane] = rnd(.2, 1.4); return false;
+  });
+  LANES.forEach((_,i) => { if (!ships.some(s => s.lane === i) && (laneWait[i] -= dt) <= 0) spawn(i); });
+
+  keepBusy(dt);
+
+  for (const t of torps) {
+    const prev = t.d; t.d += TORPEDO_SPEED*dt;
+    for (const s of ships) if (!t.dead && !s.sink && prev < s.d && t.d >= s.d) {
+      if (Math.abs(t.x - s.x) <= s.half + 2) { t.dead = true; hit(s, t.x); }
+      else (t.at ||= {})[s.lane] = s.x;       // где был корабль в момент прохода торпеды
+    }
+    if (!t.dead && t.d > 1.03) { t.dead = true; miss(t); }
+  }
+  torps = torps.filter(t => !t.dead);
+  for (const p of parts) { p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 230*dt; }
+  parts = parts.filter(p => p.t < p.l);
+  for (const n of notes) n.t += dt;
+  notes = notes.filter(n => n.t < 1.6);
+}
+
+/* ==================== РИСОВАНИЕ ==================== */
+function poly(...p) { g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i+1]); g.closePath(); g.fill(); }
+const box = (x,y,w,h) => g.fillRect(x, y, w, h);
+// Силуэты смотрят вправо, ватерлиния y = 0
+const ART = {
+  carrier() {
+    poly(-95,-20, 95,-20, 82,0, -86,0); box(-95,-24,190,5);
+    box(8,-46,30,23); box(14,-56,14,11); box(20,-74,2,20); box(13,-68,16,2);
+    for (const x of [-80,-58,-36,56]) poly(x,-24, x+3,-30, x+15,-28, x+18,-24);
+  },
+  cruiser() {
+    poly(-80,-13, 60,-15, 82,-20, 70,0, -74,0);
+    box(-34,-27,74,14); box(8,-42,24,16); box(14,-54,10,13); box(18,-72,2,20); box(11,-64,16,2);
+    box(-20,-44,11,18); box(-4,-42,9,16); box(-30,-52,2,26);
+    box(44,-24,13,8); box(54,-23,18,2); box(-58,-22,14,8); box(-74,-21,18,2);
+  },
+  sweeper() {
+    poly(-50,-10, 26,-12, 50,-22, 42,0, -46,0);
+    box(-8,-28,27,17); box(-2,-37,15,10); box(5,-56,2,20); box(-20,-26,8,15);
+    g.lineWidth = 2; g.beginPath(); g.moveTo(-32,-10); g.lineTo(-32,-32); g.lineTo(-50,-22); g.stroke();
+  },
+  destroyer() {
+    poly(-62,-9, 36,-11, 64,-18, 54,0, -58,0);
+    box(2,-24,24,13); box(6,-34,14,11); box(11,-54,2,21); box(5,-48,14,2);
+    poly(-12,-10, -9,-28, 0,-28, -2,-10); poly(-30,-10, -27,-26, -18,-26, -20,-10);
+    box(32,-19,10,8); box(40,-18,14,2); box(-48,-17,10,8);
+  },
+  boat() {
+    poly(-33,-7, 12,-9, 34,-15, 24,0, -31,0);
+    poly(-10,-8, -7,-18, 7,-18, 13,-9); box(-3,-34,1.6,17); poly(-3,-34, -15,-31, -3,-27);
+  },
+  duck() {
+    g.fillStyle = '#f5c22f';
+    g.beginPath(); g.ellipse(-2,-10,25,14,0,0,7); g.fill(); poly(-20,-14, -32,-27, -10,-20);
+    g.beginPath(); g.arc(13,-29,12,0,7); g.fill();
+    g.fillStyle = '#e8652a'; poly(23,-31, 36,-27, 23,-24);
+    g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(17,-32,2.2,0,7); g.fill();
+  },
+};
+function mix(t) { // чем дальше корабль, тем больше дымки
+  const a = [20,34,40], b = [74,84,82]; return `rgb(${a.map((v,i) => v + (b[i]-v)*t | 0)})`;
+}
+function drawShip(s) {
+  const y = seaY(s.d), bob = calm ? 0 : Math.sin(clock*1.7 + s.lane*2)*1.1*s.s;
+  g.save(); g.beginPath(); g.rect(s.x-200, y-190, 400, 190 + 1.5*s.s); g.clip();
+  g.translate(s.x, y + bob + s.sink*70*s.s); g.scale(s.dir*s.s, s.s); g.rotate(-s.sink*.5);
+  g.fillStyle = g.strokeStyle = mix((s.d-.55)/.45); ART[s.k](); g.restore();
+  g.strokeStyle = '#d5e6dc99'; g.lineWidth = 1.6*s.s; g.beginPath();   // бурун и след: видно, куда идёт
+  if (!s.sink) { g.moveTo(s.x + s.dir*s.half*.9, y+1); g.lineTo(s.x - s.dir*(s.half + 34*s.s), y+2.5*s.s); }
+  g.stroke();
+}
+let sky, sea, vig;
+function resize() {
+  const k = Math.min(2, devicePixelRatio || 1)*cv.clientWidth;
+  cv.width = cv.height = Math.max(300, Math.round(k));
+  sky = g.createLinearGradient(0,0,0,HOR); [[0,'#1b3542'],[.55,'#4f7377'],[.85,'#d99a5e'],[1,'#f7c67e']].forEach(c => sky.addColorStop(...c));
+  sea = g.createLinearGradient(0,HOR,0,S); [[0,'#8a8a6c'],[.1,'#44706f'],[.4,'#1d4a52'],[1,'#08222a']].forEach(c => sea.addColorStop(...c));
+  vig = g.createRadialGradient(C,C,190,C,C,C); vig.addColorStop(0,'#0000'); vig.addColorStop(.75,'#0004'); vig.addColorStop(1,'#000d');
+}
+function draw() {
+  const k = cv.width/S; g.setTransform(k,0,0,k,0,0);
+  const sway = calm ? 0 : Math.sin(clock*.9)*3;
+  g.fillStyle = sky; g.fillRect(0,0,S,HOR+8); g.save();
+  g.translate(rnd(-shake,shake), sway + rnd(-shake,shake));
+  g.fillStyle = sea; g.fillRect(-20,HOR,S+40,S);
+  g.translate(C - heading, 0);
+
+  g.fillStyle = '#ffe3a6'; g.beginPath(); g.arc(-190,HOR-14,30,Math.PI*.85,Math.PI*2.15); g.fill();   // солнце
+  g.fillStyle = '#f3d6a51f'; for (const c of clouds) { box(c.x,c.y,c.w,6); box(c.x+c.w*.2,c.y-7,c.w*.55,6); }
+  g.fillStyle = '#5c6d69'; poly(330,HOR, 362,HOR-17, 388,HOR-12, 420,HOR-32, 452,HOR-10, 505,HOR);         // острова
+  poly(-690,HOR, -640,HOR-22, -600,HOR-9, -560,HOR);
+  box(405,HOR-46,6,22);
+
+  for (const w of waves) {
+    const y = seaY(w.d), s = .5/w.d*.5, x = w.x + (calm ? 0 : Math.sin(clock*.8 + w.p)*5*s);
+    if (Math.abs(x - heading) > 340) continue;
+    g.fillStyle = `rgba(205,226,214,${.1 + .13*Math.sin(clock*1.2 + w.p)**2})`; box(x, y, w.l*s*1.4, Math.max(1, s*1.5));
+  }
+
+  const items = [...ships.map(s => ({d:s.d, f:() => drawShip(s)})), ...torps.map(t => ({d:t.d, f:() => drawTorp(t)}))];
+  items.sort((a,b) => b.d - a.d).forEach(i => i.f());
+  for (const p of parts) { g.globalAlpha = 1 - p.t/p.l; g.fillStyle = p.c; g.beginPath(); g.arc(p.x,p.y,p.r,0,7); g.fill(); }
+  g.globalAlpha = 1; g.textAlign = 'center'; g.lineJoin = 'round';
+  for (const n of notes) {
+    g.globalAlpha = Math.min(1, (1.6-n.t)*2.5); g.font = `700 ${n.big ? 32 : 24}px "PT Sans Narrow","Arial Narrow",Arial,sans-serif`;
+    const w = g.measureText(n.s).width/2, x = Math.max(heading-225+w, Math.min(heading+225-w, n.x)), y = n.y - n.t*26;
+    g.lineWidth = 5; g.strokeStyle = '#0b1d22'; g.strokeText(n.s, x, y); g.fillStyle = n.big ? '#ffd27a' : '#f4ecd6'; g.fillText(n.s, x, y);
+  }
+  g.restore(); g.globalAlpha = 1;
+  drawReticle();
+  g.fillStyle = vig; g.fillRect(0,0,S,S);
+}
+function drawTorp(t) {
+  const n = 26;
+  for (let i = 0; i < n; i++) {                       // пузырьковый след
+    const d = t.d - i*.017; if (d < .11) break;
+    const s = .11/d; g.globalAlpha = (1 - i/n)*.7; g.fillStyle = '#dff2ea';
+    g.beginPath(); g.ellipse(t.x + Math.sin(i*2.3 + clock*4)*3*s, seaY(d), 1.3 + 9*s, .8 + 4*s, 0, 0, 7); g.fill();
+  }
+  const s = .11/t.d; g.globalAlpha = 1; g.fillStyle = '#ffcf6b';
+  g.beginPath(); g.ellipse(t.x, seaY(t.d), 2 + 6*s, 1.6 + 11*s, 0, 0, 7); g.fill();
+}
+function drawReticle() {
+  g.strokeStyle = g.fillStyle = '#0d1a1ccc'; g.lineWidth = 1.6; g.beginPath();
+  g.moveTo(C,120); g.lineTo(C,HOR-14); g.moveTo(C,HOR+74); g.lineTo(C,S-50);
+  g.moveTo(60,HOR+58); g.lineTo(S-60,HOR+58);
+  for (let i = -8; i <= 8; i++) if (i) { const x = C + i*28, h = i%2 ? 5 : 10; g.moveTo(x,HOR+58-h); g.lineTo(x,HOR+58+h); }
+  g.stroke();
+  // шкала пеленга
+  g.strokeStyle = g.fillStyle = '#efe6cdcc'; g.textAlign = 'center'; g.font = '700 14px "PT Sans Narrow","Arial Narrow",Arial,sans-serif';
+  g.beginPath();
+  for (let a = -70; a <= 70; a += 5) {
+    const x = C + a*10 - heading; if (Math.abs(x-C) > 130) continue;
+    g.moveTo(x,64); g.lineTo(x, a%10 ? 70 : 75); if (a%10 === 0) g.fillText((a+360)%360, x, 57);
+  }
+  g.stroke(); poly(C,79, C-6,89, C+6,89);
+}
+
+/* ==================== УПРАВЛЕНИЕ ==================== */
+const KEY = {ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right'};
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (KEY[e.code]) { keys[KEY[e.code]] = true; e.preventDefault(); }
+  else if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; state === 'play' && !paused ? fire() : main(); }
+  else if (e.code === 'Enter' && !e.repeat && e.target.tagName !== 'BUTTON') main();
+  else if (e.repeat) return;
+  else if (e.code === 'KeyP' || e.code === 'Escape') setPause(!paused);
+  else if (e.code === 'KeyM') toggleMute();;
+});
+addEventListener('keyup', e => {
+  if (KEY[e.code]) keys[KEY[e.code]] = false;
+  if (e.code === 'Space') e.preventDefault();
+});
+for (const k of ['left','right']) {
+  const b = $(k), off = () => { keys[k] = false; };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); keys[k] = true; });
+  for (const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev, off);
+}
+$('fire').addEventListener('pointerdown', e => { e.preventDefault(); fire(); });
+$('pause').addEventListener('click', e => { setPause(!paused); e.target.blur(); });
+$('mute').addEventListener('click', e => { toggleMute(); e.target.blur(); });
+addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('blur', () => setPause(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
+new ResizeObserver(resize).observe(cv);
+
+/* ==================== ЦИКЛ ==================== */
+let last = 0;
+function frame(t) {
+  const dt = Math.min(.05, (t - last)/1000 || 0); last = t;
+  if (!paused) step(dt); else if (hum) hum.gain.value = 0;
+  for (const k of ['left','right']) $(k).classList.toggle('on', keys[k]);
+  hud(); draw(); requestAnimationFrame(frame);
+}
+applySound(); resize(); LANES.forEach((_,i) => spawn(i, true)); titleScreen(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
