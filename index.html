@@ -70,6 +70,8 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 #fire.ready{background:var(--red);color:#fff}
 #fire:active{transform:translateY(2px)}
 .idle .turn,.idle #fire,.idle #pause{visibility:hidden}   /* кнопки боя видны только в бою */
+.ship{grid-area:1/1/-1/-1;align-self:center;width:min(.8*var(--side),calc((100vw - var(--lens))/2 - 14px));margin-top:22dvh;opacity:.8;pointer-events:none}   /* по кораблю на свободных краях экрана */
+.east{justify-self:end}
 .tubes{display:none}
 .art{display:none;grid-area:3/1/4/-1;width:100%;height:calc(100% - 44px);max-width:460px;justify-self:center}   /* торпедный отсек на телефоне, пока нет боя */
 .tools{display:flex;gap:4px;white-space:nowrap}
@@ -77,16 +79,18 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 @media (orientation:portrait){
   .cab{--lens:min(calc(100vw - 12px),calc(85dvh - 232px));padding-top:max(18px,calc(env(safe-area-inset-top) + 10px));grid-template:"time score" auto "lens lens" auto "turn fire" auto / 1fr 1fr;align-content:space-evenly;max-width:none}
   .idle .art{display:block}
+  .ship{grid-area:lens;align-self:end;width:19vw;margin:0 0 -4px}
   .lens{grid-area:lens}.time,.score,.turn,.fire{width:100%}.time,.score{align-self:stretch}
   .turn{align-self:center}#fire{width:clamp(88px,15dvh,140px)}.plate{padding:8px 12px}.plate p{margin-top:6px}.seg{height:34px}
 }
 @media (orientation:landscape) and (max-height:480px){
   .cab{--side:clamp(118px,calc((100vw - 100dvh)/2 - 16px - env(safe-area-inset-left)),200px);max-width:none;gap:6px;grid-template:"time score" auto "turn fire" 1fr / 1fr 1fr}
   .plate{padding:6px 10px}.plate{position:relative}.plate h2{position:absolute;right:10px;top:8px;margin:0;font-size:15px}.plate p{margin-top:4px;font-size:15px}.seg{height:30px}
-  .turn,.fire{align-self:center}.turn{border-radius:44px}.turn button{height:74px}.turn svg{width:44px}
-  .fire{gap:8px}#fire{width:clamp(100px,34dvh,130px);font-size:24px}.tools button{font-size:16px}
-  .idle .tubes{display:block;grid-area:turn;align-self:center;height:calc(100dvh - 130px);width:var(--side)}
-  .idle .two{grid-area:fire;justify-self:end;margin-bottom:26px}.idle .fire{align-self:end}.idle #fire{display:none}
+  .ship{align-self:end;width:auto;height:46px;margin:0}
+  .turn,.fire{align-self:start}.turn{border-radius:44px;margin-top:calc(50dvh - 131px)}.turn button{height:74px}.turn svg{width:44px}
+  .fire{gap:8px}#fire{width:clamp(80px,min(100dvh - 205px,.9*var(--side)),150px);font-size:min(24px,7dvh)}.tools button{font-size:16px}
+  .idle .tubes{display:block;grid-area:turn;align-self:start;height:clamp(80px,calc(100dvh - 205px),150px);width:var(--side)}
+  .idle .two{grid-area:fire;justify-self:end}
 }
 @media (orientation:landscape) and (max-height:480px) and (max-width:640px){.plate h2{display:none}}
 </style>
@@ -102,10 +106,6 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
   <circle cx="205" cy="520" r="92" fill="#fff0c4"/>
   <path fill="url(#bw)" d="M0 560h1600v340H0z"/>
   <path fill="#ffe0a3" opacity=".7" d="M95 572h220v6H95zM125 592h165v6H125zM110 616h190v6H110zM150 644h110v6H150zM130 676h140v6H130zM165 712h80v6h-80zM150 756h105v6H150z"/>
-  <path fill="#0c1a20" transform="translate(-205 14)" d="M326 547h156l28-12-13 27H336zM430 548v-15h-7v-13h26l5 13h8v15zM398 548l-7-34h13l6 34zM370 548l-7-31h13l6 31zM468 548v-9h12v3h18v3h-18v3z"/>
-  <path stroke="#0c1a20" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45" d="M190 524q-10-15-34-13t-38-13M161 527q-10-12-30-10t-34-11"/>
-  <g transform="translate(1385 580) scale(1.3)"><path fill="#0c1a20" d="M-100-30l38 14H96L88 0H-84zM-38-15v-17h10v-14h26l8 14v17zM18-15l6-31h14l-5 31zM46-15v-11h28v11zM-70-15v-7h-18v-3h20v-3h12v13zM-27-54l24-6 1 4-24 6zM-17-55h5v10h-5z"/>
-  <path fill="none" stroke="#0c1a20" stroke-width="6" stroke-linecap="round" opacity=".45" d="M34-52q8-13 28-11t32-12"/><path fill="#dcebe4" opacity=".6" d="M-92-1H128l22 5H-86z"/></g>
   <path stroke="#0c1a20" stroke-width="5" fill="none" stroke-linecap="round" d="M330 210q18-16 34 0 16-16 34 0M420 262q13-12 25 0 12-12 25 0M1420 340q14-13 27 0 13-13 27 0"/>
   <path fill="#cfe2d8" opacity=".3" d="M380 640h130v5H380zM520 700h190v6H520zM820 660h150v5H820zM1010 730h230v6h-230zM1300 670h170v5h-170zM330 800h240v7H330zM700 810h260v7H700zM1180 830h300v7h-300zM40 830h170v7H40z"/>
 </svg>
@@ -127,6 +127,8 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
     <use href="#tp" x="34" y="12"/><use href="#tp" x="62" y="52"/><use href="#tp" x="34" y="92"/></g>
     <g fill="#101816" font-size="17" font-weight="700" text-anchor="middle"><text x="160" y="33">МИМО</text><text x="188" y="73">ПОЧТИ</text><text x="160" y="113">ТОЧНО!</text></g>
   </svg>
+  <svg class="ship" viewBox="296 480 216 84" aria-hidden="true"><path fill="#0c1a20" d="M326 547h156l28-12-13 27H336zM430 548v-15h-7v-13h26l5 13h8v15zM398 548l-7-34h13l6 34zM370 548l-7-31h13l6 31zM468 548v-9h12v3h18v3h-18v3z"/><path fill="none" stroke="#0c1a20" stroke-width="6" stroke-linecap="round" opacity=".55" d="M395 510q-10-15-34-13t-38-11M366 513q-10-12-30-10t-34-9"/></svg>
+  <svg class="ship east" viewBox="-104 -80 216 84" aria-hidden="true"><path fill="#0c1a20" d="M-100-30l38 14H96L88 0H-84zM-38-15v-17h10v-14h26l8 14v17zM18-15l6-31h14l-5 31zM46-15v-11h28v11zM-70-15v-7h-18v-3h20v-3h12v13zM-27-54l24-6 1 4-24 6zM-17-55h5v10h-5z"/><path fill="none" stroke="#0c1a20" stroke-width="6" stroke-linecap="round" opacity=".55" d="M34-52q8-13 28-11t32-12"/></svg>
   <svg class="tubes" viewBox="0 0 132 360" aria-hidden="true"><g transform="matrix(0 -1 1 0 0 360)"><use href="#rack"/><g fill="#101816" font-size="18" font-weight="700" text-anchor="middle"><text x="160" y="33">МИМО</text><text x="188" y="73">ПОЧТИ</text><text x="160" y="113">ТОЧНО!</text></g></g></svg>
   <svg class="tubes two" viewBox="0 0 132 360" aria-hidden="true"><g transform="matrix(0 -1 1 0 0 360)"><use href="#rack"/><g fill="#101816" font-size="18" font-weight="700" text-anchor="middle"><text x="160" y="33">ПЛЮХ</text><text x="188" y="73">БУЛЬ</text><text x="160" y="113">БАБАХ!</text></g></g></svg>
   <div class="turn">
