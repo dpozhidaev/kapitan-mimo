@@ -56,9 +56,11 @@ button{font:inherit;font-weight:700;color:var(--cream);border:0;cursor:pointer;t
 button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 .go{background:var(--red);font-size:max(17px,5.8cqw);padding:.45em 1.3em;border-radius:8px}
 .go:hover{background:#ea4a3b}
-.turn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.turn button{height:clamp(64px,14dvh,110px);background:var(--ink);border-radius:8px;font-size:34px}
-.turn button.on{background:#26352f;color:var(--amber)}
+.turn{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 9px 13px;background:var(--ink);border-radius:60px;box-shadow:inset 0 2px 6px #000,0 1px 0 var(--enamel-hi)}
+.turn button{height:clamp(58px,11dvh,88px);display:grid;place-items:center;border-radius:50px 14px 14px 50px;background:linear-gradient(#93a89f,#63786f 55%,#4d6059);box-shadow:inset 0 1px 0 #c9d6d0,0 4px 0 #2c3a35}
+#right{border-radius:14px 50px 50px 14px}
+.turn svg{width:46px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.turn button.on{transform:translateY(3px);background:linear-gradient(#4d6059,#63786f);box-shadow:inset 0 2px 5px #0007,0 1px 0 #2c3a35;color:var(--amber)}
 .fire{display:flex;flex-direction:column;align-items:center;gap:10px}
 #fire{
   width:clamp(88px,20dvh,150px);aspect-ratio:1;border-radius:50%;background:#6b2620;color:#d9b3a6;
@@ -78,7 +80,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 }
 @media (orientation:landscape) and (max-height:480px){
   .plate{padding:6px 10px}.plate h2{margin-bottom:3px;font-size:15px}.plate p{margin-top:4px;font-size:14px}
-  .tools button{font-size:15px}.turn button{height:56px}#fire{width:80px}
+  .tools button{font-size:15px}.turn button{height:44px}.turn svg{width:36px}#fire{width:80px}
 }
 </style>
 </head>
@@ -102,8 +104,8 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
     <g fill="#101816" font-size="17" font-weight="700" text-anchor="middle"><text x="160" y="33">МИМО</text><text x="188" y="73">ПОЧТИ</text><text x="160" y="113">ТОЧНО!</text></g>
   </svg>
   <div class="turn">
-    <button id="left" tabindex="-1" aria-label="Перископ влево">◀</button>
-    <button id="right" tabindex="-1" aria-label="Перископ вправо">▶</button>
+    <button id="left" tabindex="-1" aria-label="Перископ влево"><svg viewBox="0 0 32 24"><path d="M13 4L5 12l8 8M25 4l-8 8 8 8"/></svg></button>
+    <button id="right" tabindex="-1" aria-label="Перископ вправо"><svg viewBox="0 0 32 24"><path d="M7 4l8 8-8 8M19 4l8 8-8 8"/></svg></button>
   </div>
   <div class="fire">
     <button id="fire" tabindex="-1">ПУСК</button>
@@ -248,7 +250,7 @@ function overlay(html) {
 function titleScreen() {
   overlay(`<h1>Капитан<br>Мимо</h1>
     <p>Торпеда плывёт медленно, корабли ждать не будут. Целься туда, где корабль окажется.</p>
-    <p>${matchMedia('(hover:none)').matches ? '<kbd>◀ ▶</kbd> поворот перископа<br><kbd>ПУСК</kbd> пуск торпеды' : '<kbd>← →</kbd> поворот перископа<br><kbd>Пробел</kbd> пуск торпеды<br><kbd>M</kbd> выключить звук'}</p>
+    <p>${matchMedia('(hover:none)').matches ? '<kbd>« »</kbd> поворот перископа<br><kbd>ПУСК</kbd> пуск торпеды' : '<kbd>← →</kbd> поворот перископа<br><kbd>Пробел</kbd> пуск торпеды<br><kbd>M</kbd> выключить звук'}</p>
     ${best ? `<p>Ваш рекорд: <kbd>${best}</kbd></p>` : ''}
     <button class="go">В море!</button>`);
 }
