@@ -19,40 +19,42 @@ body{
   user-select:none;-webkit-user-select:none;touch-action:none;
 }
 .cab{
-  height:100dvh;display:grid;justify-content:center;align-content:center;gap:12px;
-  padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));
-  grid-template:"time lens score" 1fr "turn lens fire" 1fr / var(--side) auto var(--side);
-  --lens:min(calc(100dvh - 24px),calc(100vw - 2*var(--side) - 48px));
+  --lens:min(calc(100dvh - 12px),calc(100vw - 1.2*var(--side) - 16px));   /* панели стоят в углах, которые круг не занимает */
+  height:100dvh;display:grid;gap:12px;margin:auto;max-width:calc(var(--lens) + 2*var(--side) + 40px);
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  grid-template:"time score" 1fr "turn fire" 1fr / 1fr 1fr;
 }
-.time{grid-area:time;align-self:start}.score{grid-area:score;align-self:start}
-.turn{grid-area:turn;align-self:end}.fire{grid-area:fire;align-self:end}
+.time,.score,.turn,.fire{width:var(--side);z-index:1}
+.time{grid-area:time}.score{grid-area:score;justify-self:end}
+.time,.score{align-self:start}.turn,.fire{align-self:end}
+.turn{grid-area:turn}.fire{grid-area:fire;justify-self:end}
 .plate{background:var(--ink);border-radius:8px;padding:12px 14px;box-shadow:inset 0 2px 6px #000,0 1px 0 var(--enamel-hi)}
-.plate h2{font-size:15px;font-weight:700;margin-bottom:8px}
-.plate p{font-size:16px;margin-top:10px;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.plate h2{font-size:18px;font-weight:700;margin-bottom:8px}
+.plate p{font-size:18px;margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-variant-numeric:tabular-nums}
 .plate b{color:var(--amber)}
 .seg{display:block;height:clamp(32px,7dvh,58px);max-width:100%}
 .seg path{fill:none;stroke:#2c241a;stroke-width:1.9;stroke-linecap:round}
 .seg path.on{stroke:var(--amber)}
 .low .seg path.on{stroke:#ff5a45}
 .lens{
-  grid-area:lens;width:var(--lens);height:var(--lens);position:relative;align-self:center;
+  grid-area:1/1/-1/-1;place-self:center;width:var(--lens);height:var(--lens);position:relative;
   border-radius:50%;overflow:hidden;container-type:inline-size;background:#0b1d22;
-  border:clamp(8px,1.6vmin,16px) solid #161f1d;
+  border:clamp(6px,1.2vmin,12px) solid #161f1d;
   outline:3px solid var(--enamel-hi);
 }
 canvas{width:100%;height:100%;display:block}
 .over{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;gap:3cqw;padding:9cqw;background:#071a20d9;
+  text-align:center;gap:2.2cqw;padding:5cqw;background:#071a20d9;
 }
 .over[hidden]{display:none}
-.over h1{font-size:12cqw;line-height:.92;color:var(--cream);text-transform:uppercase}
-.over .big{font-size:15cqw;line-height:1;color:var(--amber);font-weight:700;font-variant-numeric:tabular-nums}
-.over p{font-size:max(13px,3.7cqw);line-height:1.35;max-width:68cqw;text-wrap:balance}
+.over h1{font-size:11cqw;line-height:.92;color:var(--cream);text-transform:uppercase}
+.over .big{font-size:16cqw;line-height:1;color:var(--amber);font-weight:700;font-variant-numeric:tabular-nums}
+.over p{font-size:max(14px,4.3cqw);line-height:1.25;max-width:78cqw;text-wrap:balance}
 .over kbd{font:inherit;font-weight:700;color:var(--amber)}
 button{font:inherit;font-weight:700;color:var(--cream);border:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
-.go{background:var(--red);font-size:max(16px,5cqw);padding:.5em 1.3em;border-radius:8px}
+.go{background:var(--red);font-size:max(17px,5.8cqw);padding:.45em 1.3em;border-radius:8px}
 .go:hover{background:#ea4a3b}
 .turn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .turn button{height:clamp(64px,14dvh,110px);background:var(--ink);border-radius:8px;font-size:34px}
@@ -66,17 +68,15 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 #fire:active{transform:translateY(2px)}
 .idle .turn,.idle #fire,.idle #pause{visibility:hidden}   /* кнопки боя видны только в бою */
 .tools{display:flex;gap:4px;white-space:nowrap}
-.tools button{background:none;color:var(--cream);font-size:15px;min-height:36px;padding:4px 5px;text-decoration:underline;text-underline-offset:3px}
+.tools button{background:none;color:var(--cream);font-size:17px;min-height:36px;padding:4px 5px;text-decoration:underline;text-underline-offset:3px}
 @media (orientation:portrait){
-  .cab{
-    grid-template:"time score" auto "lens lens" auto "turn fire" auto / 1fr 1fr;
-    justify-content:stretch;justify-items:stretch;--lens:min(calc(100vw - 24px),56dvh);
-  }
-  .lens{justify-self:center}.time,.score{align-self:stretch}
-  .turn{align-self:center}.plate{padding:8px 12px}.plate p{margin-top:6px}.seg{height:34px}
+  .cab{--lens:min(calc(100vw - 12px),calc(100dvh - 345px));grid-template:"time score" auto "lens lens" auto "turn fire" auto / 1fr 1fr;align-content:center;max-width:none}
+  .lens{grid-area:lens}.time,.score,.turn,.fire{width:100%}.time,.score{align-self:stretch}
+  .turn{align-self:center}#fire{width:clamp(88px,15dvh,140px)}.plate{padding:8px 12px}.plate p{margin-top:6px}.seg{height:34px}
 }
 @media (orientation:landscape) and (max-height:480px){
-  .plate{padding:8px 10px}.plate h2{margin-bottom:4px}.plate p{margin-top:5px;font-size:14px}
+  .plate{padding:6px 10px}.plate h2{margin-bottom:3px;font-size:15px}.plate p{margin-top:4px;font-size:14px}
+  .tools button{font-size:15px}.turn button{height:56px}#fire{width:80px}
 }
 </style>
 </head>
@@ -243,7 +243,7 @@ function resultScreen() {
   const r = RANKS.filter(r => score >= r[0]).pop(), rec = score > best;
   if (rec) { best = score; try { localStorage.setItem('kapitan-mimo-best', best); } catch (e) {} }
   const acc = shots ? Math.round(hits/shots*100) : 0;
-  overlay(`<p>${rec ? 'Новый рекорд!' : 'Ваше звание'}</p><h1 style="font-size:9.5cqw">${r[1]}</h1>
+  overlay(`<p>${rec ? 'Новый рекорд!' : 'Ваше звание'}</p><h1 style="font-size:8cqw">${r[1]}</h1>
     <div class="big">${score}</div><p>${r[2]}</p>
     <p>Потоплено: <kbd>${hits}</kbd><br>Торпед выпущено: <kbd>${shots}</kbd><br>Точность: <kbd>${acc}%</kbd></p>
     <button class="go">Ещё раз</button>`);
@@ -437,7 +437,7 @@ function draw() {
   for (const p of parts) { g.globalAlpha = 1 - p.t/p.l; g.fillStyle = p.c; g.beginPath(); g.arc(p.x,p.y,p.r,0,7); g.fill(); }
   g.globalAlpha = 1; g.textAlign = 'center'; g.lineJoin = 'round';
   for (const n of notes) {
-    g.globalAlpha = Math.min(1, (1.6-n.t)*2.5); g.font = `700 ${n.big ? 32 : 24}px "PT Sans Narrow","Arial Narrow",Arial,sans-serif`;
+    g.globalAlpha = Math.min(1, (1.6-n.t)*2.5); g.font = `700 ${n.big ? 40 : 30}px "PT Sans Narrow","Arial Narrow",Arial,sans-serif`;
     const w = g.measureText(n.s).width/2, x = Math.max(heading-225+w, Math.min(heading+225-w, n.x)), y = n.y - n.t*26;
     g.lineWidth = 5; g.strokeStyle = '#0b1d22'; g.strokeText(n.s, x, y); g.fillStyle = n.big ? '#ffd27a' : '#f4ecd6'; g.fillText(n.s, x, y);
   }
@@ -462,7 +462,7 @@ function drawReticle() {
   for (let i = -8; i <= 8; i++) if (i) { const x = C + i*28, h = i%2 ? 5 : 10; g.moveTo(x,HOR+58-h); g.lineTo(x,HOR+58+h); }
   g.stroke();
   // шкала пеленга
-  g.strokeStyle = g.fillStyle = '#efe6cdcc'; g.textAlign = 'center'; g.font = '700 14px "PT Sans Narrow","Arial Narrow",Arial,sans-serif';
+  g.strokeStyle = g.fillStyle = '#efe6cdcc'; g.textAlign = 'center'; g.font = '700 18px "PT Sans Narrow","Arial Narrow",Arial,sans-serif';
   g.beginPath();
   for (let a = -70; a <= 70; a += 5) {
     const x = C + a*10 - heading; if (Math.abs(x-C) > 130) continue;
