@@ -510,10 +510,11 @@ $('fire').addEventListener('pointerdown', e => { e.preventDefault(); fire(); });
 $('pause').addEventListener('click', e => { setPause(!paused); e.target.blur(); });
 $('mute').addEventListener('click', e => { toggleMute(); e.target.blur(); });
 addEventListener('contextmenu', e => e.preventDefault());
-// iPhone: не приближать страницу двойным тапом и щипком (ссылкам и кнопкам с click второй тап нужен)
+// iPhone: не приближать страницу двойным тапом и щипком, даже если кнопка под пальцем исчезла
+document.addEventListener('touchstart', e => { if (!e.target.closest('button')) e.preventDefault(); }, {passive:false});
 let lastTap = 0;
 document.addEventListener('touchend', e => {
-  if (e.timeStamp - lastTap < 400 && !e.target.closest('.go,.tools')) e.preventDefault();
+  if (e.timeStamp - lastTap < 400) { e.preventDefault(); e.target.closest('.go,.tools button')?.click(); }
   lastTap = e.timeStamp;
 }, {passive:false});
 for (const ev of ['gesturestart','dblclick']) document.addEventListener(ev, e => e.preventDefault());
